@@ -11,6 +11,7 @@ namespace Personagens {
 		static int cont_aliens_cumulativo;
 		int y_base;
 		int x_base;
+		bool nasceu;
 
 	public:
 		Alien1();

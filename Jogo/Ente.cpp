@@ -1,10 +1,15 @@
 #include "Ente.h"
+#include <iostream>
+
+using namespace Gerenciadores;
+using namespace std;
+
 int Ente::cont_id = 0;
 GerenciadorGrafico* Ente::pGG;
 
 Ente::Ente() : id(cont_id++), pTexture(NULL), pSprite(NULL) {
 	pTexture = new sf::Texture();
-	pSprite = new sf::Sprite();
+	pSprite = new sf::Sprite(*pTexture);
 }
 Ente::~Ente() {
 	delete pTexture;
@@ -25,9 +30,11 @@ sf::Sprite& Ente::getSprite() {
 }
 
 void Ente::setTexture(const std::string& arquivo) {
-	pTexture->loadFromFile(arquivo);
-	std::cout << "pTexture = " << pTexture << std::endl;
-	pSprite->setTexture(*pTexture);
+    if (!pTexture->loadFromFile(arquivo)) {
+        std::cout << "Erro ao carregar textura: " << arquivo << std::endl;
+    }
+    std::cout << "pTexture = " << pTexture << std::endl;
+    pSprite->setTexture(*pTexture, true);
 }
 
 void Ente::criarSprite() {

@@ -4,6 +4,7 @@
 
 #include <string.h>
 #include <functional>
+#include <vector>
 
 class Jogo;
 
@@ -25,7 +26,7 @@ private:
             sf::FloatRect borda;
             std::function<bool()> acao;
 
-            Botao() : id(-1), nome("") {
+            Botao(const sf::Font& f) : nome(""), id(-1), texto(f) {
             }
             ~Botao(){
             }
@@ -54,9 +55,9 @@ private:
             int id;
 
         public:
-            vector<Botao*> lista_botoes;
+            std::vector<Botao*> lista_botoes;
             sf::Text subtitulo;
-            SubMenu() : id(-1 ){
+            SubMenu(const sf::Font& f) : id(-1 ), subtitulo(f) {
             }
             ~SubMenu(){
             }
@@ -68,7 +69,7 @@ private:
             }
             void executar();
     };
-    vector<SubMenu*> lista_submenus;
+    std::vector<SubMenu*> lista_submenus;
     int submenu_ativo;
     bool mouse_pressionado;
     int ranking[3];

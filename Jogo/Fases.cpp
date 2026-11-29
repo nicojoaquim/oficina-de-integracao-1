@@ -1,13 +1,17 @@
 #include "Fases.h"
 #include "Principal.h"
 #include <chrono>
+#include <iostream>
+#include <fstream>
 
 using namespace Fases;
+using namespace std;
 
 bool Fase::recuperado = false;
-sf::Sprite Fases::Fase::ceu;
+sf::Texture Fases::Fase::texturaCeu;
+sf::Sprite Fases::Fase::ceu(Fases::Fase::texturaCeu);
 
-Fase::Fase() : Ente(), pJog1(NULL), pJogo(NULL), lista_ents(), GC() {
+Fase::Fase() : Ente(), pJog1(NULL), pJogo(NULL), lista_ents(), GC(), scrollX(0) {
     cout << "Fase de Id: " << getId() << " criado no Jogo" << endl;
 }
 Fase::~Fase() {
@@ -35,8 +39,7 @@ bool Fase::gameOver() {
 
 void Fase::executar() {
 
-    //comandos comuns a ambas as fases:
-
+    //comandos comuns a todas as fases:
     std::vector<Personagem*> atiradores = lista_ents.percorrer();
     for (int i = 0; i < atiradores.size(); i++) {
         criarProjetil(atiradores[i]);
@@ -44,7 +47,7 @@ void Fase::executar() {
 
     GC.executar();
     lista_ents.desenhar();
-    Ente::pGG->display();
+    Fase::pGG->desenharVidas(pJog1);
 
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape)) {
         ofstream arquivo("save.txt");
@@ -57,13 +60,14 @@ void Fase::executar() {
     //se morreu ou apertou esc, volta para o menu:
     if (gameOver() || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape)) {
         recuperado = false;
-        if (gameOver()) {
+        /*if (gameOver()) {
             cout << "Jogador perdeu todas as vidas! Voltando para o menu..." << endl;
             pJogo->menu_principal.gameOver();
         }
         else {
             cout << "Jogador saiu do jogo! Voltando para o menu..." << endl;
-        }
+        }*/
+        pJogo->menu_principal.vitoria(pJog1->getPontos());
         pJog1->reset();
         pJogo->proxFase = 0;
         limpar();
@@ -72,10 +76,10 @@ void Fase::executar() {
 
 void Fase::criarCenario() {
     texCeu.loadFromFile("fundo.png");
-    ceu.setTexture(texCeu);
-    ceu.setRotation(180.f);
-    ceu.setScale(1.4f, 1.2f);
-    ceu.setPosition(1300.f, 740.f);
+    ceu.setTexture(texCeu, true);
+    ceu.setRotation(sf::degrees(180.f));
+    ceu.setScale({1.4f, 1.2f});
+    ceu.setPosition({1300.f, 740.f});
 }
 void Fase::limpar() {
     pJog1 = NULL;
@@ -85,7 +89,6 @@ void Fase::limpar() {
 
 void Fase::criarProjetil(Personagem* pAtirador) {
     Projetil* pj = new Projetil(pAtirador);
-    //pAtirador->setProj(pj);
     GC.incluirProjetil(pj);
     lista_ents.incluir(static_cast<Entidade*>(pj));
 }

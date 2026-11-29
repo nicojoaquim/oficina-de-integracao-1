@@ -7,6 +7,7 @@
 #include "Ente.h"
 #include "menu.h"
 
+
 using namespace Fases;
 using namespace Personagens;
 

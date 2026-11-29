@@ -2,6 +2,7 @@
 #include <fstream>
 //#include "Personagens.h"
 
+using namespace std;
 using namespace Entidades;
 
 //força de gravidade que se aplica a todas as entidades:
@@ -57,7 +58,7 @@ sf::Shape* Entidade::getHitbox() {
 void Entidade::setPosition(float xNew, float yNew) {
 	x = xNew;
 	y = yNew;
-	pHitbox->setPosition(xNew, yNew);
+	pHitbox->setPosition({xNew, yNew});
 }
 void Entidade::setvelx(float x){
     velx=x;

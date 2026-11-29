@@ -323,14 +323,14 @@ void Jogador::executar() {
     const int intervaloDisparo = 300;
 
     // Obtém a leitura atual do sensor flexível
-    const int flex1 = sensorFlex1.load();
+    const int flex2 = sensorFlex2.load();
 
     // Obtém o instante atual
     auto agora = std::chrono::steady_clock::now();
 
     // Verifica se o dedo está flexionado
-    std::cout << flex1 << std::endl;
-    if (flex1 < 1150) {
+    std::cout << "indicador: " << flex2 << std::endl;
+    if (flex2 < 1150 && flex2 > 100) {
 
         // Calcula o tempo desde o último disparo
         auto tempoDecorrido =

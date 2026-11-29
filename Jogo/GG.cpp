@@ -27,7 +27,9 @@ void GerenciadorGrafico::desenharEnte(Ente* pE) {
 	pE->atualizarSprite();
 
     if (Entidade* pEntidade = dynamic_cast<Entidade*>(pE)) {
-        obj.draw(*pEntidade->getHitbox()); //Tirar comentário para desenhar hitboxes nas entidades
+        if(pEntidade->getHitbox()){
+            //obj.draw(*pEntidade->getHitbox()); //Tirar comentário para desenhar hitboxes nas entidades
+        }
     }
 	obj.draw(pE->getSprite());
 }
@@ -39,52 +41,59 @@ void GerenciadorGrafico::desenharFundo(sf::Sprite fundo, sf::Sprite chao) {
     obj.draw(chao);
 }
 void GerenciadorGrafico::desenharVidas(Jogador* pJog1) {
-	sf::Font font;
-	if (!font.loadFromFile("BAUHS93.TTF"))
-		return;
+    sf::Font font;
+    if (!font.openFromFile("BAUHS93.TTF"))
+        return;
 
-    std::string textoVidas;
-    textoVidas = "Vidas: " + std::to_string(pJog1->getVidas());
+    if(pJog1!=NULL){
+        std::string textoVidas = "Vidas: " + std::to_string(pJog1->getVidas());
 
-	sf::Text vidas(textoVidas, font);
-	vidas.setCharacterSize(45);
-	vidas.setScale({ 1.f, -1.f });
-	vidas.setPosition({ 1000, 720 });
+        sf::Text vidas(font, textoVidas, 45);
+        vidas.setScale({ 1.f, -1.f });
+        vidas.setPosition({ 1000.f, 720.f });
 
-	std::string textoPontos;
-	textoPontos = "Pontos: " + std::to_string(pJog1->getPontos());
+        std::string textoPontos = "Pontos: " + std::to_string(pJog1->getPontos());
 
-	sf::Text pontos(textoPontos, font);
-	pontos.setCharacterSize(45);
-	pontos.setScale({ 1.f, -1.f });
-	pontos.setPosition({ 690, 720 });
+        sf::Text pontos(font, textoPontos, 45);
+        pontos.setScale({ 1.f, -1.f });
+        pontos.setPosition({ 690.f, 720.f });
 
-	obj.draw(vidas);
-	obj.draw(pontos);
+        obj.draw(vidas);
+        obj.draw(pontos);
+
+        if(pJog1->poder_guardado>0){
+            if (pJog1->iconePoder.deveDesenhar()) {
+                pJog1->iconePoder.desenhar();
+            }
+        }
+    }
 }
+
 bool GerenciadorGrafico::isOpen() {
 	return obj.isOpen();
 }
 void GerenciadorGrafico::atualizarEventos() {
-	sf::Event evento;
-	while (obj.pollEvent(evento)) {
-		if (evento.type == sf::Event::Closed) {
-			obj.close();
-		}
-		if (evento.type == sf::Event::TextEntered && digitando) {
-            // backspace para apagar a última letra
-            if (evento.text.unicode == 8) {
-                if (!nome_jogador.empty()) {
-                    nome_jogador.pop_back();
-                }
-            } else if (evento.text.unicode < 128) {
-                if (nome_jogador.size() < 15) { //tamanho máximo de 15 caracteres
-                    nome_jogador += static_cast<char>(evento.text.unicode);
+    while (const std::optional evento = obj.pollEvent()) {
+        if (evento->is<sf::Event::Closed>()) {
+            obj.close();
+        }
+        else if (const auto* textoDigitado = evento->getIf<sf::Event::TextEntered>()) {
+            if (digitando) {
+                // backspace para apagar a última letra
+                if (textoDigitado->unicode == 8) {
+                    if (!nome_jogador.empty()) {
+                        nome_jogador.pop_back();
+                    }
+                } else if (textoDigitado->unicode < 128) {
+                    if (nome_jogador.size() < 15) { // tamanho máximo de 15 caracteres
+                        nome_jogador += static_cast<char>(textoDigitado->unicode);
+                    }
                 }
             }
         }
-	}
+    }
 }
+
 void GerenciadorGrafico::clear() {
 	obj.clear();
 }

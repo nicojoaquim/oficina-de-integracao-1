@@ -3,6 +3,7 @@
 #include "Ente.h"
 #include "GC.h"
 #include "Personagens.h"
+#include "Obstaculo.h"
 #include "Listas.h"
 
 class Jogo;
@@ -14,11 +15,13 @@ namespace Fases {
 		Jogador* pJog1;
 		Jogo* pJogo;
 		static bool recuperado;
-		static sf::Sprite ceu;
+        static sf::Texture texturaCeu;
+        static sf::Sprite ceu;
 	protected:
 		Listas::ListaEntidades lista_ents;
 		Gerenciadores::GerenciadorColisoes GC;
 		sf::Texture texCeu;
+		float scrollX;
 
 	public:
 		Fase();
@@ -34,7 +37,6 @@ namespace Fases {
 
 	protected:
 		void criarCenario();
-		virtual void criarInimigos() = 0;
 		virtual void criarObstaculos() = 0;
 		void criarProjetil(Personagem* pAtirador);
 

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <ostream>
 #include "Ente.h"
-#include <iostream>
 
 /*namespace Personagens {
 	class Dragao;
@@ -21,7 +21,7 @@ namespace Entidades {
         float velx;
         float vely;
 
-		ostream buffer;
+		std::ostream buffer;
 
 		static const float gravidade;
 
@@ -52,7 +52,7 @@ namespace Entidades {
 		virtual const int getPontos();
 		virtual const int getVidas() = 0;
 		//const bool getObs();
-		ostream& getBuffer();
+		std::ostream& getBuffer();
 		std::ostream& getConteudoBuffer();
 
 		virtual std::string getTipo() = 0;

@@ -34,23 +34,25 @@
 					<Add library="sfml-graphics" />
 					<Add library="sfml-window" />
 					<Add library="sfml-system" />
-					<Add library="curl" />
 				</Linker>
 			</Target>
 		</Build>
 		<Compiler>
 			<Add option="-Wall" />
-			<Add option="-std=c++17" />
-			<Add directory="/opt/sfml2/include" />
-			<Add directory="/usr/include" />
 		</Compiler>
 		<Linker>
 			<Add library="sfml-graphics" />
 			<Add library="sfml-window" />
 			<Add library="sfml-system" />
-			<Add library="curl" />
-			<Add directory="/opt/sfml2/lib" />
 		</Linker>
+		<Unit filename="Alien1.cpp" />
+		<Unit filename="Alien1.h" />
+		<Unit filename="Alien2.cpp" />
+		<Unit filename="Alien2.h" />
+		<Unit filename="Asteroide.cpp" />
+		<Unit filename="Asteroide.h" />
+		<Unit filename="Bonus.cpp" />
+		<Unit filename="Bonus.h" />
 		<Unit filename="Ente.cpp" />
 		<Unit filename="Ente.h" />
 		<Unit filename="Entidades.cpp" />
@@ -63,17 +65,24 @@
 		<Unit filename="GC.h" />
 		<Unit filename="GG.cpp" />
 		<Unit filename="GG.h" />
+		<Unit filename="Icone.cpp" />
+		<Unit filename="Icone.h" />
+		<Unit filename="Inimigo.cpp" />
+		<Unit filename="Inimigo.h" />
 		<Unit filename="Jogador.cpp" />
 		<Unit filename="Jogador.h" />
 		<Unit filename="Listas.h" />
+		<Unit filename="Luva.h" />
+		<Unit filename="Obstaculo.cpp" />
+		<Unit filename="Obstaculo.h" />
 		<Unit filename="Personagens.cpp" />
 		<Unit filename="Personagens.h" />
+		<Unit filename="Planeta.cpp" />
+		<Unit filename="Planeta.h" />
 		<Unit filename="Principal.cpp" />
 		<Unit filename="Principal.h" />
 		<Unit filename="Projetil.cpp" />
 		<Unit filename="Projetil.h" />
-		<Unit filename="esp32.cpp" />
-		<Unit filename="esp32.h" />
 		<Unit filename="main.cpp" />
 		<Unit filename="menu.cpp" />
 		<Unit filename="menu.h" />

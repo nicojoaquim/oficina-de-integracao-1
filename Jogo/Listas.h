@@ -1,6 +1,7 @@
 #pragma once
-#include <fstream>;
+#include <fstream>
 #include <vector>
+#include <iostream>
 
 namespace Entidades {
     class Entidade;
@@ -64,10 +65,10 @@ namespace Listas {
                     if(typeid(*pInfo) != typeid(Jogador)){ //se não for jogador, tira da lista e apaga
                         Entidade* pEntidade = const_cast<Lista<Entidade>::Elemento<Entidade>*>(atual)->getInfo();
 
-                        cout << "Deletando elemento de Id: " << pEntidade->getId() << " Tipo: " << typeid(*pEntidade).name() << "... ";
+                        std::cout << "Deletando elemento de Id: " << pEntidade->getId() << " Tipo: " << typeid(*pEntidade).name() << "... ";
                         delete pInfo;
                         delete atual;
-                        cout << "Deletado" << endl;
+                        std::cout << "Deletado" << std::endl;
                     } else { //se for jogador, apenas tira da lista (jogador é criado e deletado pela classe principal)
                         delete atual;
                     }
@@ -106,7 +107,7 @@ namespace Listas {
                 }
                 delete atual;
 
-                cout << "Deletado" << endl;
+                std::cout << "Deletado" << std::endl;
             }
         }
 
@@ -123,7 +124,7 @@ namespace Listas {
         ~ListaEntidades() { pJog1 = NULL; }
         void incluir(Entidade* pE) {
             LEs.incluir(pE);
-            cout << typeid(*pE).name() << " e Id: " << pE->getId() << " incluido" << endl;
+            std::cout << typeid(*pE).name() << " e Id: " << pE->getId() << " incluido" << std::endl;
         }
         void setJogador(Jogador* pJog) { pJog1 = pJog; }
         std::vector<Personagem*> percorrer() {
@@ -147,7 +148,7 @@ namespace Listas {
                         }
                     }
                     else {
-                        cout << "Entidade de Id: " << pEntidade->getId() << " morto e ignorado no desenho...";
+                        std::cout << "Entidade de Id: " << pEntidade->getId() << " morto e ignorado no desenho...";
                         LEs.remover(pEntidade);
                     }
 
@@ -158,13 +159,28 @@ namespace Listas {
         }
 
         void desenhar(){
+            // 1ª passada: desenha apenas os Planetas
             const Lista<Entidade>::Elemento<Entidade>* pAux = LEs.getPrimeiro();
             while (pAux != NULL) {
                 const Lista<Entidade>::Elemento<Entidade>* pProximo = pAux->getProximo();
 
                 Entidade* pEntidade = const_cast<Lista<Entidade>::Elemento<Entidade>*>(pAux)->getInfo();
-                if (pEntidade != NULL) {
-                    if (pEntidade->getVidas() > 0){
+                if (pEntidade != NULL && pEntidade->getVidas() > 0) {
+                    if (dynamic_cast<Obstaculo*>(pEntidade) != NULL) {
+                        pEntidade->desenhar();
+                    }
+                }
+                pAux = pProximo;
+            }
+
+            // 2ª passada: desenha as entidades restantes (que não são Planetas)
+            pAux = LEs.getPrimeiro();
+            while (pAux != NULL) {
+                const Lista<Entidade>::Elemento<Entidade>* pProximo = pAux->getProximo();
+
+                Entidade* pEntidade = const_cast<Lista<Entidade>::Elemento<Entidade>*>(pAux)->getInfo();
+                if (pEntidade != NULL && pEntidade->getVidas() > 0) {
+                    if (dynamic_cast<Obstaculo*>(pEntidade) == NULL) {
                         pEntidade->desenhar();
                     }
                 }
@@ -203,7 +219,7 @@ namespace Listas {
 
                 if (pEntidade != NULL) {
                     if (pEntidade->getId() == idProcurado) {
-                        cout << "Carregamento: Encontrou entidade de id:" << pEntidade->getId() << endl;
+                        std::cout << "Carregamento: Encontrou entidade de id:" << pEntidade->getId() << std::endl;
                         return dynamic_cast<Personagem*>(pEntidade);
                     }
                 }

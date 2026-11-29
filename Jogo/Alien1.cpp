@@ -6,7 +6,7 @@ using namespace Personagens;
 int Personagens::Alien1::cont_aliens = 0;
 int Personagens::Alien1::cont_aliens_cumulativo = 0;
 
-Alien1::Alien1() : Inimigo(), rapidez(0), timer(0), y_base(0), x_base(0) {
+Alien1::Alien1() : Inimigo(), rapidez(0), timer(0), y_base(0), x_base(0), nasceu(false) {
     cont_aliens++;
     cont_aliens_cumulativo++;
     podeSofrerDano=true;
@@ -43,7 +43,7 @@ void Alien1::criar(int nivel) {
     sizex = 35;
 	sizey = 70;
 
-	num_vidas = nivel_maldade+2;
+	num_vidas = 0.5*nivel_maldade+3;
     x = 1280;
 	y_base = 80 + (rand() % 530);
 	y=(y_base-50)+(rand() % 50);
@@ -97,18 +97,40 @@ void Alien1::executar() {
         atirar=false;
     }
 
-    if(x>x_base){
+    if(nasceu==false){
         velx=-5;
         mover(velx,0);
+        if(x<=x_base){
+            nasceu=true;
+            velx=-0.5;
+        }
     } else {
-        velx=0;
-        if (y < y_base-50 && vely < 0) {
+
+        // 1. Mantém o inimigo dentro da área limite no eixo Y
+        if (y < y_base - 50 && vely < 0) {
             vely = -vely;
         }
-        if (y > y_base+50 && vely > 0) {
+        if (y > y_base + 50 && vely > 0) {
             vely = -vely;
         }
-        mover(velx,vely);
+
+        // 2. Mantém o inimigo dentro de uma área limite no eixo X (ex: 60 pixels para cada lado)
+        if (x < x_base - 30 && velx < 0) {
+            velx = -velx;
+        }
+        if (x > x_base + 30 && velx > 0) {
+            velx = -velx;
+        }
+
+        // 3. Aleatoriedade simples: a cada frame, tem 2% de chance de inverter ou mudar a direção
+        if (rand()%150==0) {
+            velx = -velx;
+        }
+        /*if (rand()%150==0) {
+            vely = -vely;
+        }*/
+
+        mover(velx, vely);
     }
 
 

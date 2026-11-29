@@ -1,30 +1,27 @@
 #pragma once
 #include "GG.h"
-using namespace Gerenciadores;
-
-#include <iostream>
-using namespace std;
+#include <string>
 
 class Ente {
 private:
-	static int cont_id;
+    static int cont_id;
 
 protected:
-	int id;
-	static GerenciadorGrafico* pGG;
-	sf::Texture* pTexture;
-	sf::Sprite* pSprite;
+    int id;
+    static Gerenciadores::GerenciadorGrafico* pGG;
+    sf::Texture* pTexture;
+    sf::Sprite* pSprite;
 
 public:
-	Ente();
-	virtual ~Ente();
+    Ente();
+    virtual ~Ente();
 
-	virtual void executar() = 0;
-	void desenhar();
-	static void setGG(GerenciadorGrafico* pG);
+    virtual void executar() = 0;
+    void desenhar();
+    static void setGG(Gerenciadores::GerenciadorGrafico* pG);
     sf::Sprite& getSprite();
-	void setTexture(const std::string& arquivo);
-	virtual void criarSprite();
-	virtual void atualizarSprite();
-	int getId() const;
+    void setTexture(const std::string& arquivo);
+    virtual void criarSprite();
+    virtual void atualizarSprite();
+    int getId() const;
 };

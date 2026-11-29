@@ -3,10 +3,10 @@
 #include <iostream>
 #include "Principal.h"
 
-Menu::Menu() : Ente(), pJog(NULL), cor_botao(41, 85, 156), cor_botao_selecionado(56, 134, 193), cor_botao_borda(217,193,252), submenu_ativo(0), nova_pontuacao(0), mouse_pressionado(false) {
+Menu::Menu() : Ente(), pJog(NULL), fonte(), titulo(fonte), cor_botao(41, 85, 156), cor_botao_selecionado(56, 134, 193), cor_botao_borda(217,193,252), submenu_ativo(0), nova_pontuacao(0), novo_nome_texto(fonte), mouse_pressionado(false) {
     try
     {
-        if (!fonte.loadFromFile("BAUHS93.TTF"))
+        if (!fonte.openFromFile("BAUHS93.TTF"))
         {
             throw std::runtime_error("Nao conseguiu carregar a fonte BAUHS93.TTF.");
         }
@@ -32,7 +32,7 @@ Menu::Menu() : Ente(), pJog(NULL), cor_botao(41, 85, 156), cor_botao_selecionado
     //return true quando o botão faz sair do menu, return false quando continua no menu
     criarBotao(0,"NOVO JOGO", [this]() { pJog->proxFase = 1; Fase::recuperado = false;  return true;} );
 
-    criarBotao(0, "CONTINUAR", [this]() { pJog->recuperar();  return true; });
+    //criarBotao(0, "CONTINUAR", [this]() { pJog->recuperar();  return true; });
 
     criarBotao(0,"RANKINGS",[this]() {submenu_ativo = 2; return false;} );
         criarRanking(2,ranking[0]=0,ranking_nome[0]='...');
@@ -48,7 +48,7 @@ Menu::Menu() : Ente(), pJog(NULL), cor_botao(41, 85, 156), cor_botao_selecionado
     criarBotao(5,"OK",[this]() { aceitar_nome(); submenu_ativo=0; return false;},1);
 
     criarSprite();
-    cout << "Menu de Id: " << getId() << " criado no Jogo" << endl;
+    std::cout << "Menu de Id: " << getId() << " criado no Jogo" << std::endl;
 }
 
 Menu::~Menu() {
@@ -66,11 +66,12 @@ Menu::~Menu() {
 void Menu::criarSprite(){
     setTexture("fundo3.png");
 
-    pSprite->setRotation(180.f);
-    //pSprite->setScale(1.4f, 1.6f);
-    pSprite->setPosition(1280, 720);
+    pSprite->setRotation(sf::degrees(180.f));
+    //pSprite->setScale({ 1.4f, 1.6f });
+    pSprite->setPosition({ 1280.f, 720.f });
     //pSprite->setColor(sf::Color(112, 146, 190));
 }
+
 void Menu::setJogo(Jogo* j) {
     pJog = j;
 }
@@ -80,7 +81,7 @@ void Menu::gameOver(){
 
 void Menu::vitoria(int pontuacao){
     if(pontuacao>ranking[2]){
-        criarSubTitulo(5,("VOCE VENCEU! PONTOS: " + std::to_string(pontuacao)).c_str());
+        criarSubTitulo(5,("FIM DE JOGO! PONTOS: " + std::to_string(pontuacao)).c_str());
         nova_pontuacao=pontuacao;
         submenu_ativo=5;
 
@@ -90,7 +91,7 @@ void Menu::vitoria(int pontuacao){
         novo_nome_texto.setFillColor(sf::Color::Black);
         pGG->setDigitando(true);
     } else {
-        criarSubTitulo(4,("VOCE VENCEU! PONTOS: " + std::to_string(pontuacao)).c_str());
+        criarSubTitulo(4,("FIM DE JOGO! PONTOS: " + std::to_string(pontuacao)).c_str());
         submenu_ativo=4;
     }
 }
@@ -98,25 +99,26 @@ void Menu::vitoria(int pontuacao){
 void Menu::digitando_pontuacao(){
     novo_nome_texto.setString("Digite seu nome: " + pGG->getNomeJogador());
     sf::FloatRect limitesTexto = novo_nome_texto.getLocalBounds();
-    novo_nome_texto.setOrigin(limitesTexto.left + limitesTexto.width / 2.0f, limitesTexto.top + limitesTexto.height / 2.0f);
-    novo_nome_texto.setPosition({ 640, 395 });
+    novo_nome_texto.setOrigin({ limitesTexto.position.x + limitesTexto.size.x / 2.0f, limitesTexto.position.y + limitesTexto.size.y / 2.0f });
+    novo_nome_texto.setPosition({ 640.f, 395.f });
 
     pGG->getJanela().draw(novo_nome_texto);
 }
+
 void Menu::aceitar_nome(){
     if(nova_pontuacao>ranking[1]){
         if(nova_pontuacao>ranking[0]){
-            cout<<"Novo top score! Primeiro lugar."<<endl;
+            std::cout<<"Novo top score! Primeiro lugar."<<std::endl;
             editarRanking(2,2,ranking[1],ranking_nome[1]);
             editarRanking(2,1,ranking[0],ranking_nome[0]);
             editarRanking(2,0,nova_pontuacao, pGG->getNomeJogador());
         } else {
-            cout<<"Novo top score! Segundo lugar."<<endl;
+            std::cout<<"Novo top score! Segundo lugar."<<std::endl;
             editarRanking(2,2,ranking[1],ranking_nome[1]);
             editarRanking(2,1,nova_pontuacao, pGG->getNomeJogador());
         }
     } else {
-        cout<<"Novo top score! Terceiro lugar."<<endl;
+        std::cout<<"Novo top score! Terceiro lugar."<<std::endl;
         editarRanking(2,2,nova_pontuacao, pGG->getNomeJogador());
     }
     pGG->limparNomeJogador();
@@ -130,92 +132,90 @@ void Menu::criarTitulo(const char* nome_titulo){
     titulo.setScale({ 1.f, -1.f });
 
     sf::FloatRect limitesTexto = titulo.getLocalBounds();
-    titulo.setOrigin(limitesTexto.left + limitesTexto.width / 2.0f, limitesTexto.top + limitesTexto.height / 2.0f);
-    titulo.setPosition({ 640, 600 });
+    titulo.setOrigin({ limitesTexto.position.x + limitesTexto.size.x / 2.0f, limitesTexto.position.y + limitesTexto.size.y / 2.0f });
+    titulo.setPosition({ 640.f, 600.f });
 }
 
-void Menu::criarSubTitulo(int id_submenu,const char* nome_subtitulo){
+void Menu::criarSubTitulo(int id_submenu, const char* nome_subtitulo){
     if (id_submenu >= 0 && id_submenu < static_cast<int>(lista_submenus.size()) && lista_submenus[id_submenu] != nullptr) {
         lista_submenus[id_submenu]->subtitulo.setString(nome_subtitulo);
-        lista_submenus[id_submenu]->subtitulo.setFont(fonte);
         lista_submenus[id_submenu]->subtitulo.setCharacterSize(60);
         lista_submenus[id_submenu]->subtitulo.setScale({ 1.f, -1.f });
         lista_submenus[id_submenu]->subtitulo.setFillColor(sf::Color::Black);
 
         sf::FloatRect limitesTexto = lista_submenus[id_submenu]->subtitulo.getLocalBounds();
-        lista_submenus[id_submenu]->subtitulo.setOrigin(limitesTexto.left + limitesTexto.width / 2.0f, limitesTexto.top + limitesTexto.height / 2.0f);
-        lista_submenus[id_submenu]->subtitulo.setPosition({ 640, 500 });
+        lista_submenus[id_submenu]->subtitulo.setOrigin({ limitesTexto.position.x + limitesTexto.size.x / 2.0f, limitesTexto.position.y + limitesTexto.size.y / 2.0f });
+        lista_submenus[id_submenu]->subtitulo.setPosition({ 640.f, 500.f });
     } else {
         std::cout << "Erro ao criar o subtitulo no submenu " << id_submenu << std::endl;
     }
 }
 
-void Menu::criarRanking(int id_submenu,int pontos,std::string nome){
-    Botao *novo_botao = new Botao();
+void Menu::criarRanking(int id_submenu, int pontos, std::string nome){
+    Botao *novo_botao = new Botao(fonte);
     lista_submenus[id_submenu]->lista_botoes.push_back(novo_botao);
     novo_botao->setId((int)lista_submenus[id_submenu]->lista_botoes.size());
 
-    int altura=75;
+    int altura = 75;
 
-    novo_botao->texto.setString((nome+"     " + std::to_string(pontos)).c_str());
+    novo_botao->texto.setString(nome + "     " + std::to_string(pontos));
     novo_botao->texto.setFont(fonte);
     novo_botao->texto.setCharacterSize(50);
     novo_botao->texto.setScale({ 1.f, -1.f });
     novo_botao->texto.setFillColor(sf::Color::Black);
     sf::FloatRect limitesTexto = novo_botao->texto.getLocalBounds();
-    novo_botao->texto.setOrigin(limitesTexto.left + limitesTexto.width / 2.0f, limitesTexto.top + limitesTexto.height / 2.0f);
-    novo_botao->texto.setPosition({ 640.0f, 470.0f - altura*novo_botao->getId()});
+    novo_botao->texto.setOrigin({ limitesTexto.position.x + limitesTexto.size.x / 2.0f, limitesTexto.position.y + limitesTexto.size.y / 2.0f });
+    novo_botao->texto.setPosition({ 640.0f, 470.0f - static_cast<float>(altura * novo_botao->getId()) });
 }
-void Menu::editarRanking(int id_submenu, int id_ranking, int pontos,std::string nome){
-    ranking[id_ranking]=pontos;
-    ranking_nome[id_ranking]=nome;
-    lista_submenus[id_submenu]->lista_botoes[id_ranking]->texto.setString((nome+"     " + std::to_string(pontos)).c_str());
 
-    //centralizar o texto:
+void Menu::editarRanking(int id_submenu, int id_ranking, int pontos, std::string nome){
+    ranking[id_ranking] = pontos;
+    ranking_nome[id_ranking] = nome;
+    lista_submenus[id_submenu]->lista_botoes[id_ranking]->texto.setString(nome + "     " + std::to_string(pontos));
+
+    // centralizar o texto:
     sf::FloatRect limitesTexto = lista_submenus[id_submenu]->lista_botoes[id_ranking]->texto.getLocalBounds();
-    lista_submenus[id_submenu]->lista_botoes[id_ranking]->texto.setOrigin(limitesTexto.left + limitesTexto.width / 2.0f, limitesTexto.top + limitesTexto.height / 2.0f);
-    lista_submenus[id_submenu]->lista_botoes[id_ranking]->texto.setPosition({ 640.0f, 470.0f - 75*lista_submenus[id_submenu]->lista_botoes[id_ranking]->getId()});
-
+    lista_submenus[id_submenu]->lista_botoes[id_ranking]->texto.setOrigin({ limitesTexto.position.x + limitesTexto.size.x / 2.0f, limitesTexto.position.y + limitesTexto.size.y / 2.0f });
+    lista_submenus[id_submenu]->lista_botoes[id_ranking]->texto.setPosition({ 640.0f, 470.0f - 75.0f * lista_submenus[id_submenu]->lista_botoes[id_ranking]->getId() });
 }
 
-void Menu::criarBotao(int id_submenu,const char* nome_botao,std::function<bool()> acao_botao,int offset){
-    Botao *novo_botao = new Botao();
+void Menu::criarBotao(int id_submenu, const char* nome_botao, std::function<bool()> acao_botao, int offset){
+    Botao *novo_botao = new Botao(fonte);
     lista_submenus[id_submenu]->lista_botoes.push_back(novo_botao);
     novo_botao->setNome(nome_botao);
     novo_botao->setId((int)lista_submenus[id_submenu]->lista_botoes.size());
-    novo_botao->acao=acao_botao;
+    novo_botao->acao = acao_botao;
 
-    int altura=70;
-    novo_botao->retangulo.setSize(sf::Vector2f(390, (float)altura));
+    int altura = 70;
+    novo_botao->retangulo.setSize(sf::Vector2f(390.f, (float)altura));
 
     sf::Vector2f tamanho = novo_botao->retangulo.getSize();
-    novo_botao->retangulo.setOrigin(tamanho.x / 2.0f, tamanho.y / 2.0f);
+    novo_botao->retangulo.setOrigin({ tamanho.x / 2.0f, tamanho.y / 2.0f });
 
     novo_botao->retangulo.setScale({ 1.f, -1.f });
-    novo_botao->retangulo.setPosition({ 640.0f, 470.0f - (altura+5.0f)*(novo_botao->getId() + offset)});//altura+5 porque tem 5 pixels de borda
+    novo_botao->retangulo.setPosition({ 640.0f, 470.0f - (altura + 5.0f) * (novo_botao->getId() + offset) }); // altura+5 porque tem 5 pixels de borda
     novo_botao->retangulo.setFillColor(sf::Color(cor_botao));
-    novo_botao->retangulo.setOutlineThickness(5);
+    novo_botao->retangulo.setOutlineThickness(5.f);
     novo_botao->retangulo.setOutlineColor(sf::Color(cor_botao_borda));
 
     novo_botao->borda = novo_botao->retangulo.getGlobalBounds();
 
     novo_botao->texto.setString(nome_botao);
-    novo_botao->texto.setFont(fonte);
     novo_botao->texto.setCharacterSize(50);
     novo_botao->texto.setScale({ 1.f, -1.f });
     sf::FloatRect limitesTexto = novo_botao->texto.getLocalBounds();
-    novo_botao->texto.setOrigin(limitesTexto.left + limitesTexto.width / 2.0f, limitesTexto.top + limitesTexto.height / 2.0f);
+    novo_botao->texto.setOrigin({ limitesTexto.position.x + limitesTexto.size.x / 2.0f, limitesTexto.position.y + limitesTexto.size.y / 2.0f });
     novo_botao->texto.setPosition(novo_botao->retangulo.getPosition());
 }
 
 void Menu::criarSubMenu(int id_submenu){
-    SubMenu *novo_submenu = new SubMenu();
+    SubMenu *novo_submenu = new SubMenu(fonte);
     novo_submenu->setId(id_submenu);
     lista_submenus.push_back(novo_submenu);
 }
 
 void Menu::executar() {
-    cout<<"Menu executando..."<<endl;
+    std::cout<<"Menu executando..."<<std::endl;
     while (Ente::pGG->isOpen()) {
 
         Ente::pGG->atualizarEventos();
