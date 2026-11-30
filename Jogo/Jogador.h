@@ -4,6 +4,8 @@
 //#include "Luva.h"
 #include "Icone.h"
 
+#define VALOR_INDICADOR 1120
+
 using namespace Entidades;
 
 namespace Personagens {

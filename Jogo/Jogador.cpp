@@ -206,7 +206,7 @@ static void iniciarLeituraSensoresEmSegundoPlano()
                 }
 
                 std::this_thread::sleep_for(
-                    std::chrono::milliseconds(100)
+                    std::chrono::milliseconds(15)
                 );
             }
 
@@ -271,6 +271,9 @@ void Jogador::executar() {
         setTexture("jogador.png");
         pSprite->setTexture(*pTexture);
     }
+    if(relogioTiroRapido.getElapsedTime().asSeconds()>tempoTiroRapido && tirorapido){
+        tirorapido=false;
+    }
 
     // MOVIMENTAÇÃO PELO TECLADO
 
@@ -297,7 +300,7 @@ void Jogador::executar() {
         const float acelX = sensorAX.load();
         const float acelY = sensorAY.load();
 
-        if (acelY > 0.4f) {
+        /*if (acelY > 0.4f) {
             y -= forca_andar;
         }
         else if (acelY < -0.1f) {
@@ -309,6 +312,35 @@ void Jogador::executar() {
         }
         else if (acelX > 0.3f) {
             x -= forca_andar;
+        }*/
+
+
+        if (acelY > 0.7f) {
+            y -= forca_andar;
+        }
+        else if (acelY > 0.5f){
+            y -= 0.5*forca_andar;
+
+        }
+        else if (acelY < -0.4f) {
+            y += forca_andar;
+        }
+        else if (acelY < -0.2f){
+            y += 0.5*forca_andar;
+        }
+
+        if (acelX < -1.0f) {
+            x += forca_andar;
+        }
+        else if (acelX <-0.8f){
+            x += 0.5*forca_andar;
+
+        }
+        else if (acelX > 0.4f) {
+            x -= forca_andar;
+        }
+        else if (acelX > 0.3f){
+            x -= 0.5*forca_andar;
         }
     }
 
@@ -317,7 +349,7 @@ void Jogador::executar() {
     const int flex2 = sensorFlex2.load();
 
     bool flex2_ativo = (sensoresDisponiveis.load() &&
-        flex2 >= 0 && flex2 < 1170);
+        flex2 >= 0 && flex2 < VALOR_INDICADOR);
 
     // Flex2 funciona como uma segunda tecla Espaço.
     bool comandoAtirar =
